@@ -17,6 +17,7 @@ function render(){
  }));
  if(!v.rows.length)$('items').textContent='No entries yet.';
  $('help').textContent=v.help;
+ insight(state,v);
  $('feed').replaceChildren(...(state.log||[]).slice(0,6).map(l=>node('li',l)));
  $('feed').hidden=!state.log?.length;
  }catch{msg('Unable to read this browser’s data. Check local storage or clear this tool.',true)}
@@ -43,3 +44,16 @@ window.addEventListener('storage',e=>{if(e.key===key){render();msg('Updated from
 window.addEventListener('pageshow',render);
 render();
 setInterval(()=>{if(!$('items').contains(document.activeElement)&&!$('items').matches(':hover'))render()},1000);
+
+function download(data){
+ const a=document.createElement('a');
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,(_,v)=>typeof v==='bigint'?String(v):v,2)],{type:'application/json'}));
+ a.href=url;a.download='vamshi-deskturn-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+$('download').onclick=()=>download({project:'DeskTurn',saved:read(),report:view(read(),values(),Date.now())});
+function insight(s,v){
+ const box=$('insight');box.replaceChildren();
+ box.append(node('b',s.rows.length?'Up next · '+s.rows[0].name:'No waiting tickets'));
+ if(location.hash==='#display')document.body.classList.add('display');
+}
+render();
